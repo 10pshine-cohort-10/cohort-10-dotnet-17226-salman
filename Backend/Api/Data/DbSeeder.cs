@@ -40,7 +40,10 @@ public static async Task SeedDatabaseAsync(this WebApplication app)
                 throw new InvalidOperationException($"Failed to create role '{roleName}': {errors}");
             }
 
-            logger.LogInformation("Role {Role} created", roleName);
+           if (logger.IsEnabled(LogLevel.Information))
+            {
+                logger.LogInformation("Role {Role} created", roleName);
+            }
         }
     }
        private static async Task SeedAdminAsync(UserManager<AppUser> userManager, IConfiguration configuration, ILogger logger)
@@ -84,6 +87,9 @@ public static async Task SeedDatabaseAsync(this WebApplication app)
             throw new InvalidOperationException($"Failed to assign Admin role: {errors}");
         }
 
-        logger.LogInformation("Admin user {Email} created", email);
+      if (logger.IsEnabled(LogLevel.Information))
+{
+    logger.LogInformation("Admin user {Email} created", email);
+}
     }
 }

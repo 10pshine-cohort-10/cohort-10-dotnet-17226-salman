@@ -38,8 +38,10 @@ public class AuthService(
 
         var roles = await userManager.GetRolesAsync(user);
         var (token, expiresAt) = tokenService.CreateToken(user, roles);
-
-        logger.LogInformation("User {UserId} logged in", user.Id);
+        if(logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation("User {UserId} logged in", user.Id);
+        }
 
         return new AuthResponse
         {

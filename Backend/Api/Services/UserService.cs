@@ -46,9 +46,11 @@ public class UserService(
             await userManager.DeleteAsync(user);
             throw new InvalidOperationException($"Failed to assign role '{roleName}' to new user.");
         }
-
-        logger.LogInformation("User {UserId} ({Email}) created with role {Role} by {CreatedBy}",
-            user.Id, email, roleName, createdById ?? "self-registration");
+        if(logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation("User {UserId} ({Email}) created with role {Role} by {CreatedBy}",
+                user.Id, email, roleName, createdById ?? "self-registration");
+        }
 
         return new UserDto
         {

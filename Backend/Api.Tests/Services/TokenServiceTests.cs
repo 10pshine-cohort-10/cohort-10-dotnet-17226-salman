@@ -8,6 +8,7 @@ namespace Api.Tests.Services;
 
 public class TokenServiceTests
 {
+      private static readonly string[] AdminRoles = ["Admin"];
     // Fake settings instead of appsettings.json / user-secrets
     private static IConfiguration CreateConfig(string? key = "this-is-a-very-long-test-signing-key-123456")
     {
@@ -36,7 +37,7 @@ public class TokenServiceTests
         var service = new TokenService(CreateConfig());
 
         // Act
-        var (token, expiresAt) = service.CreateToken(CreateUser(), new[] { "Admin" });
+        var (token, expiresAt) = service.CreateToken(CreateUser(), AdminRoles);
 
         // Assert
         Assert.False(string.IsNullOrWhiteSpace(token));

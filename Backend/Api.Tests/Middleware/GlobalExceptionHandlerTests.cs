@@ -31,22 +31,33 @@ public class GlobalExceptionHandlerTests
             _environment.Object);
     }
 
-    public static TheoryData<Exception, int> ExceptionCases => new()
+      public static TheoryData<string, int> ExceptionCases => new()
     {
-        { new BadRequestException("Invalid data"), StatusCodes.Status400BadRequest },
-        { new UnauthorizedAccessException("Not allowed"), StatusCodes.Status403Forbidden },
-        { new NotFoundException("Task not found"), StatusCodes.Status404NotFound },
-        { new ConflictException("Email already exists"), StatusCodes.Status409Conflict },
-        { new InvalidOperationException("Something broke"), StatusCodes.Status500InternalServerError }
+        { nameof(BadRequestException), StatusCodes.Status400BadRequest },
+        { nameof(UnauthorizedAccessException), StatusCodes.Status403Forbidden },
+        { nameof(NotFoundException), StatusCodes.Status404NotFound },
+        { nameof(ConflictException), StatusCodes.Status409Conflict },
+        { nameof(InvalidOperationException), StatusCodes.Status500InternalServerError }
     };
 
-    [Theory]
+    private static Exception CreateException(string exceptionName) => exceptionName switch
+    {
+        nameof(BadRequestException) => new BadRequestException("Invalid data"),
+        nameof(UnauthorizedAccessException) => new UnauthorizedAccessException("Not allowed"),
+        nameof(NotFoundException) => new NotFoundException("Task not found"),
+        nameof(ConflictException) => new ConflictException("Email already exists"),
+        nameof(InvalidOperationException) => new InvalidOperationException("Something broke"),
+        _ => throw new ArgumentOutOfRangeException(nameof(exceptionName), exceptionName, "Unknown exception name")
+    };
+
+       [Theory]
     [MemberData(nameof(ExceptionCases))]
-    public async Task TryHandleAsync_MapsExceptionToCorrectStatusCode(Exception exception, int expectedStatusCode)
+    public async Task TryHandleAsync_MapsExceptionToCorrectStatusCode(string exceptionName, int expectedStatusCode)
     {
         // Arrange
         var handler = CreateHandler(Environments.Development);
         var httpContext = new DefaultHttpContext();
+        var exception = CreateException(exceptionName);
 
         // Act
         var handled = await handler.TryHandleAsync(httpContext, exception, CancellationToken.None);
