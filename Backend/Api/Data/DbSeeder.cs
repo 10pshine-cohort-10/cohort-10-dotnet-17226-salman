@@ -80,9 +80,12 @@ public static async Task SeedDatabaseAsync(this WebApplication app)
             throw new InvalidOperationException($"Failed to create admin user: {errors}");
         }
 
-        var roleResult = await userManager.AddToRoleAsync(admin, nameof(UserRole.Admin));
+            var roleResult = await userManager.AddToRoleAsync(admin, nameof(UserRole.Admin));
         if (!roleResult.Succeeded)
         {
+            // Roll back: remove the half-created user so the next startup can retry cleanly
+            await userManager.DeleteAsync(admin);
+
             var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
             throw new InvalidOperationException($"Failed to assign Admin role: {errors}");
         }

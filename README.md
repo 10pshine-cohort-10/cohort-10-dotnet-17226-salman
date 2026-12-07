@@ -56,7 +56,7 @@ cohort-10-dotnet-17226-salman/
 - [ ] Optional: SignalR real-time updates, export/import, search
 
 ## Getting Started
-
+> Run every command block below from the **repository root** (the folder that contains `Backend/` and `frontend/`).
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
@@ -89,6 +89,8 @@ dotnet user-secrets set "SeedAdmin:Password" "YOUR_ADMIN_PASSWORD"
 
 # JWT signing key (random, at least 32 characters)
 dotnet user-secrets set "Jwt:Key" "YOUR_LONG_RANDOM_SECRET_KEY"
+
+cd ../..
 ```
 
 Check them with `dotnet user-secrets list`.

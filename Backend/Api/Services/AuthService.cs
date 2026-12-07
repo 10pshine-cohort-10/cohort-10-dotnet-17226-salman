@@ -1,4 +1,3 @@
-
 using Api.DTOs.Auth;
 using Api.Enums;
 using Api.Models;
@@ -9,7 +8,7 @@ namespace Api.Services;
 public class AuthService(
     UserManager<AppUser> userManager,
     ITokenService tokenService,
-     IUserService userService,
+    IUserService userService,
     ILogger<AuthService> logger) : IAuthService
 {
     public async Task<AuthResponse?> LoginAsync(LoginRequest request)
@@ -29,16 +28,28 @@ public class AuthService(
             return null;
         }
 
+        // Locked accounts are rejected with the same generic failure
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            logger.LogWarning("Login failed: user {UserId} is locked out", user.Id);
+            return null;
+        }
+
         var passwordValid = await userManager.CheckPasswordAsync(user, request.Password);
         if (!passwordValid)
         {
+            // Count the failure; after too many, the account locks
+            await userManager.AccessFailedAsync(user);
             logger.LogWarning("Login failed: wrong password for user {UserId}", user.Id);
             return null;
         }
 
+        // Correct password: clear the failed-attempt counter
+        await userManager.ResetAccessFailedCountAsync(user);
+
         var roles = await userManager.GetRolesAsync(user);
         var (token, expiresAt) = tokenService.CreateToken(user, roles);
-        if(logger.IsEnabled(LogLevel.Information))
+        if (logger.IsEnabled(LogLevel.Information))
         {
             logger.LogInformation("User {UserId} logged in", user.Id);
         }
@@ -57,7 +68,7 @@ public class AuthService(
         };
     }
 
-      public async Task<UserDto> RegisterAsync(RegisterRequest request)
+    public async Task<UserDto> RegisterAsync(RegisterRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
 

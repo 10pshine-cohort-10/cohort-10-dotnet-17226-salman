@@ -3,6 +3,7 @@ using Api.Enums;
 using Api.Middleware;
 using Api.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api.Services;
 
@@ -28,8 +29,23 @@ public class UserService(
             CreatedById = createdById
         };
 
-        // 2. Identity hashes the password and saves the user
-        var createResult = await userManager.CreateAsync(user, password);
+            IdentityResult createResult;
+        try
+        {
+            createResult = await userManager.CreateAsync(user, password);
+        }
+        catch (DbUpdateException)
+        {
+            // Two requests may pass the check above at the same moment; the database
+            // unique index then rejects the second insert. If the email now exists, it's a duplicate.
+            if (await userManager.FindByEmailAsync(email) is not null)
+            {
+                throw new ConflictException($"A user with email '{email}' already exists.");
+            }
+
+            throw; // any other database failure stays a 500
+        }
+
         if (!createResult.Succeeded)
         {
             // e.g. "Passwords must have at least one uppercase ('A'-'Z')."
@@ -38,13 +54,20 @@ public class UserService(
         }
 
         // 3. Assign the role
-        var roleName = role.ToString();
-        var roleResult = await userManager.AddToRoleAsync(user, roleName);
-        if (!roleResult.Succeeded)
+       var roleName = role.ToString();
+        try
         {
-            // Don't leave a user without a role
+            var roleResult = await userManager.AddToRoleAsync(user, roleName);
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException($"Failed to assign role '{roleName}' to new user.");
+            }
+        }
+        catch (Exception)
+        {
+            // Failed by result OR by exception: don't leave a user without a role
             await userManager.DeleteAsync(user);
-            throw new InvalidOperationException($"Failed to assign role '{roleName}' to new user.");
+            throw;
         }
         if(logger.IsEnabled(LogLevel.Information))
         {

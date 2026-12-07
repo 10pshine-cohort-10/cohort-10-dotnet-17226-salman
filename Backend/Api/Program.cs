@@ -54,9 +54,6 @@ await app.SeedDatabaseAsync();
 // Must be first, so it catches errors from everything after it
 app.UseExceptionHandler();
 
-app.UseAuthentication();   // who are you? (reads the token)
-app.UseAuthorization();    // are you allowed? (checks roles)
-
 // One log line per request, including WHO made it
 app.UseSerilogRequestLogging(options =>
 {
@@ -69,13 +66,15 @@ app.UseSerilogRequestLogging(options =>
         diagnosticContext.Set("UserId", userId ?? "anonymous");
     };
 });
-
+app.UseAuthentication();   // who are you? (reads the token)
+app.UseAuthorization();    // are you allowed? (checks roles)
 await app.RunAsync();
 
 }
 catch (Exception ex) when (ex is not HostAbortedException)
 {
     Log.Fatal(ex, "Application terminated unexpectedly");
+      Environment.ExitCode = 1;   // add this line
 }
 finally
 {
