@@ -4,6 +4,7 @@ using Api.Models;
 using Api.Services;
 using Api.Tests.Helpers;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -109,6 +110,52 @@ public class UserServiceTests
             .ReturnsAsync(IdentityResult.Success);
         _userManager.Setup(m => m.AddToRoleAsync(It.IsAny<AppUser>(), It.IsAny<string>()))
             .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Role not found" }));
+        _userManager.Setup(m => m.DeleteAsync(It.IsAny<AppUser>()))
+            .ReturnsAsync(IdentityResult.Success);
+
+        // Act + Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _userService.CreateUserAsync("Sara", "sara@test.com", "Sara@12345", UserRole.User, null));
+
+        _userManager.Verify(m => m.DeleteAsync(It.IsAny<AppUser>()), Times.Once);
+    }
+        [Fact]
+    public async Task CreateUserAsync_ConcurrentDuplicateInsert_ThrowsConflictException()
+    {
+        // Arrange: first check finds nothing, the insert fails, then the email exists
+        _userManager.SetupSequence(m => m.FindByEmailAsync("ali@test.com"))
+            .ReturnsAsync((AppUser?)null)
+            .ReturnsAsync(new AppUser { Email = "ali@test.com" });
+        _userManager.Setup(m => m.CreateAsync(It.IsAny<AppUser>(), It.IsAny<string>()))
+            .ThrowsAsync(new DbUpdateException("duplicate key"));
+
+        // Act + Assert
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            _userService.CreateUserAsync("Ali", "ali@test.com", "Ali@12345", UserRole.User, null));
+    }
+
+    [Fact]
+    public async Task CreateUserAsync_UnrelatedDatabaseError_IsNotHiddenAsConflict()
+    {
+        // Arrange: the insert fails, and the email still does not exist
+        _userManager.Setup(m => m.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((AppUser?)null);
+        _userManager.Setup(m => m.CreateAsync(It.IsAny<AppUser>(), It.IsAny<string>()))
+            .ThrowsAsync(new DbUpdateException("connection lost"));
+
+        // Act + Assert: the original error passes through (becomes a 500)
+        await Assert.ThrowsAsync<DbUpdateException>(() =>
+            _userService.CreateUserAsync("Ali", "ali@test.com", "Ali@12345", UserRole.User, null));
+    }
+
+    [Fact]
+    public async Task CreateUserAsync_RoleAssignmentThrows_DeletesUserAndRethrows()
+    {
+        // Arrange
+        _userManager.Setup(m => m.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((AppUser?)null);
+        _userManager.Setup(m => m.CreateAsync(It.IsAny<AppUser>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+        _userManager.Setup(m => m.AddToRoleAsync(It.IsAny<AppUser>(), It.IsAny<string>()))
+            .ThrowsAsync(new InvalidOperationException("Role USER does not exist."));
         _userManager.Setup(m => m.DeleteAsync(It.IsAny<AppUser>()))
             .ReturnsAsync(IdentityResult.Success);
 
