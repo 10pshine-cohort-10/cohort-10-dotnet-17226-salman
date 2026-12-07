@@ -136,6 +136,7 @@ public class AuthServiceTests
 
         _userManager.Setup(m => m.FindByEmailAsync("ali@test.com")).ReturnsAsync(user);
         _userManager.Setup(m => m.CheckPasswordAsync(user, "Ali@12345")).ReturnsAsync(true);
+        _userManager.Setup(m => m.ResetAccessFailedCountAsync(user)).ReturnsAsync(IdentityResult.Success);
         _userManager.Setup(m => m.GetRolesAsync(user)).ReturnsAsync(roles);
         _tokenService.Setup(t => t.CreateToken(user, roles)).Returns(("fake-token", expiresAt));
 
