@@ -93,7 +93,7 @@ dotnet user-secrets set "Jwt:Key" "YOUR_LONG_RANDOM_SECRET_KEY"
 cd ../..
 ```
 
-Check them with `dotnet user-secrets list`.
+Check them with `dotnet user-secrets list --project Backend/Api/Api.csproj`.
 
 The seeded Admin's name and email are in `appsettings.json` under `SeedAdmin` (default email: `admin@taskmanager.com`).
 

@@ -5,12 +5,29 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Api.Services;
 
-public class AuthService(
-    UserManager<AppUser> userManager,
-    ITokenService tokenService,
-    IUserService userService,
-    ILogger<AuthService> logger) : IAuthService
+public class AuthService : IAuthService
 {
+    private readonly UserManager<AppUser> userManager;
+    private readonly ITokenService tokenService;
+    private readonly IUserService userService;
+    private readonly ILogger<AuthService> logger;
+
+    public AuthService(
+        UserManager<AppUser> userManager,
+        ITokenService tokenService,
+        IUserService userService,
+        ILogger<AuthService> logger)
+    {
+        ArgumentNullException.ThrowIfNull(userManager);
+        ArgumentNullException.ThrowIfNull(tokenService);
+        ArgumentNullException.ThrowIfNull(userService);
+        ArgumentNullException.ThrowIfNull(logger);
+
+        this.userManager = userManager;
+        this.tokenService = tokenService;
+        this.userService = userService;
+        this.logger = logger;
+    }
     public async Task<AuthResponse?> LoginAsync(LoginRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -45,7 +62,13 @@ public class AuthService(
         }
 
         // Correct password: clear the failed-attempt counter
-        await userManager.ResetAccessFailedCountAsync(user);
+        // If the reset fails (e.g. a concurrent request just locked the account), reject the login.
+        var resetResult = await userManager.ResetAccessFailedCountAsync(user);
+        if (!resetResult.Succeeded)
+        {
+            logger.LogWarning("Login failed: could not reset failed-attempt counter for user {UserId}", user.Id);
+            return null;
+        }
 
         var roles = await userManager.GetRolesAsync(user);
         var (token, expiresAt) = tokenService.CreateToken(user, roles);
