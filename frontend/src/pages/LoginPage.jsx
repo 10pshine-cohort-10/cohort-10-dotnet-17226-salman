@@ -42,6 +42,7 @@ export function LoginPage() {
       <form className="card auth-card" onSubmit={handleSubmit}>
         <h1>Log in</h1>
 
+                {error && <p className="alert alert-error">{error}</p>}
         {notice && !error && <p className="alert alert-success">{notice}</p>}
 
         <FormField id="email" label="Email" type="email" autoComplete="email"
