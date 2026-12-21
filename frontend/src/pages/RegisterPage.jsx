@@ -38,7 +38,7 @@ export function RegisterPage() {
 
       // Registration doesn't return a token, so log in straight away
       await login(email, form.password)
-      navigate('/', { replace: true })
+     void navigate('/', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

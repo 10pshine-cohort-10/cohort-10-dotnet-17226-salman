@@ -71,7 +71,7 @@ export function TaskForm({ task }) {
         ? await authRequest(`/api/tasks/${task.id}`, { method: 'PUT', body })
         : await authRequest('/api/tasks', { method: 'POST', body })
 
-      navigate(`/tasks/${saved.id}`, { replace: isEdit })
+    void  navigate(`/tasks/${saved.id}`, { replace: isEdit })
     } catch (err) {
       setError(err.message)
       setSaving(false)

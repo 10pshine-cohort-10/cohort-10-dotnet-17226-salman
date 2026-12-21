@@ -25,7 +25,7 @@ export function LoginPage() {
     try {
       await login(form.email.trim(), form.password)
       // Back to the page they tried to open, or the dashboard
-      navigate(location.state?.from?.pathname ?? '/', { replace: true })
+     void navigate(location.state?.from?.pathname ?? '/', { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {

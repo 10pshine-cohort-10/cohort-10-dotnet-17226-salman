@@ -10,7 +10,7 @@ export function ProfilePage() {
 
   function handleLogout() {
     logout()
-    navigate('/login', { replace: true })
+   void navigate('/login', { replace: true })
   }
 
   if (error) {

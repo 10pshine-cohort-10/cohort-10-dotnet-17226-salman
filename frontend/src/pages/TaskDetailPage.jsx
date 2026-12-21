@@ -23,7 +23,7 @@ export function TaskDetailPage() {
     setDeleting(true)
     try {
       await authRequest(`/api/tasks/${id}`, { method: 'DELETE' })
-      navigate('/tasks', { replace: true })
+      void navigate('/tasks', { replace: true })
     } catch (err) {
       setDeleteError(err.message)
       setDeleting(false)
