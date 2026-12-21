@@ -94,6 +94,7 @@ a {
 
 .form-card {
   max-width: 480px;
+  margin: 0 auto;
 }
 
 .auth-page {
@@ -354,6 +355,7 @@ a.stat-card:hover {
 /* Detail and forms */
 .detail-card {
   max-width: 720px;
+  margin: 0 auto;
 }
 
 .description {
