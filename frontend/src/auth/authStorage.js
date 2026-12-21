@@ -1,5 +1,8 @@
 const STORAGE_KEY = 'taskmanager.session'
 
+// Browser storage can be blocked (private mode, strict privacy settings, full disk).
+// When it is, the app still works; the session just isn't kept after a page refresh.
+
 // Returns the saved session, or null if there is none or the token has expired
 export function loadSession() {
   try {
@@ -22,9 +25,17 @@ export function loadSession() {
 }
 
 export function saveSession(session) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+  } catch {
+    // Can't persist: stay logged in for this page only
+  }
 }
 
 export function clearSession() {
-  localStorage.removeItem(STORAGE_KEY)
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Can't reach storage: logout still clears the session in memory
+  }
 }

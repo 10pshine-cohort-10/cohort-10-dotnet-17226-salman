@@ -147,10 +147,13 @@ a {
 
 /* Buttons */
 .btn {
+  display: inline-block;
   padding: 0.6rem 1rem;
   border: 1px solid transparent;
   border-radius: 6px;
   font: inherit;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -195,12 +198,6 @@ a {
 .muted {
   margin: 0;
   color: var(--muted);
-}
-
-.btn {
-  display: inline-block;
-  text-align: center;
-  text-decoration: none;
 }
 
 .btn-inline {
@@ -393,4 +390,9 @@ a.stat-card:hover {
   border-radius: 6px;
   font: inherit;
   resize: vertical;
+}
+/* Old results shown faded while new ones load */
+.stale {
+  opacity: 0.5;
+  pointer-events: none;
 }

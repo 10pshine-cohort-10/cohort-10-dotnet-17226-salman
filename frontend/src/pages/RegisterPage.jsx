@@ -28,21 +28,32 @@ export function RegisterPage() {
       return
     }
 
-    setSubmitting(true)
+       setSubmitting(true)
+    const email = form.email.trim()
+
+    // Step 1: create the account
     try {
-      const email = form.email.trim()
       await apiRequest('/api/auth/register', {
         method: 'POST',
         body: { name: form.name.trim(), email, password: form.password },
       })
-
-      // Registration doesn't return a token, so log in straight away
-      await login(email, form.password)
-     void navigate('/', { replace: true })
     } catch (err) {
+      // Account not created: let them fix the form and try again
       setError(err.message)
-    } finally {
       setSubmitting(false)
+      return
+    }
+
+    // Step 2: log in (registration doesn't return a token)
+    try {
+      await login(email, form.password)
+      void navigate('/', { replace: true })
+    } catch {
+      // The account exists now, so don't offer "Sign up" again; send them to log in instead
+      void navigate('/login', {
+        replace: true,
+        state: { notice: 'Your account was created. Please log in.', email },
+      })
     }
   }
 

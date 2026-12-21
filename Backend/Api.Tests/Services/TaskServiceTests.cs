@@ -255,6 +255,20 @@ public sealed class TaskServiceTests : IDisposable
         await Assert.ThrowsAsync<NotFoundException>(() =>
             _service.UpdateTaskAsync(task.Id, request, Ali, CancellationToken.None));
     }
+        [Fact]
+    public async Task UpdateTaskAsync_CreatorReassignsAdminAssignedTaskToThemselves_ThrowsUnauthorizedAccess()
+    {
+        // Arrange: Ali created the task, then an admin gave it to Sara
+        var task = await AddTaskAsync("Ali's idea", Sara.Id, Ali.Id);
+        var request = new TaskRequest { Title = "Ali's idea", AssignedToUserId = Ali.Id };
+
+        // Act + Assert
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            _service.UpdateTaskAsync(task.Id, request, Ali, CancellationToken.None));
+
+        var saved = await _db.Tasks.AsNoTracking().SingleAsync(t => t.Id == task.Id);
+        Assert.Equal(Sara.Id, saved.AssignedToUserId);
+    }
 
     // ---------- Delete ----------
 

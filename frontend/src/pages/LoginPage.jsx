@@ -8,7 +8,9 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [form, setForm] = useState({ email: '', password: '' })
+  // Coming from sign-up: show "account created" and fill in their email
+  const notice = location.state?.notice
+  const [form, setForm] = useState({ email: location.state?.email ?? '', password: '' })
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -24,8 +26,10 @@ export function LoginPage() {
 
     try {
       await login(form.email.trim(), form.password)
-      // Back to the page they tried to open, or the dashboard
-     void navigate(location.state?.from?.pathname ?? '/', { replace: true })
+      // Back to the exact page they tried to open (path, ?filters and #section), or the dashboard
+      const from = location.state?.from
+      const destination = from ? { pathname: from.pathname, search: from.search, hash: from.hash } : '/'
+      void navigate(destination, { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -38,7 +42,7 @@ export function LoginPage() {
       <form className="card auth-card" onSubmit={handleSubmit}>
         <h1>Log in</h1>
 
-        {error && <p className="alert alert-error">{error}</p>}
+        {notice && !error && <p className="alert alert-success">{notice}</p>}
 
         <FormField id="email" label="Email" type="email" autoComplete="email"
           value={form.email} onChange={handleChange} required />

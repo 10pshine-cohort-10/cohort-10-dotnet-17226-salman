@@ -33,10 +33,16 @@ public class CategoryService(AppDBContext db, ILogger<CategoryService> logger) :
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+               catch (DbUpdateException)
         {
-            // Two admins adding the same name at once: the unique index rejects the second one
-            throw new ConflictException($"Category '{trimmedName}' already exists.");
+            // Two admins adding the same name at once: the unique index rejects the second insert.
+            // Only call it a duplicate if the name now exists; any other database failure stays a 500.
+            if (await db.Categories.AnyAsync(c => c.Name == trimmedName, cancellationToken))
+            {
+                throw new ConflictException($"Category '{trimmedName}' already exists.");
+            }
+
+            throw;
         }
 
         if (logger.IsEnabled(LogLevel.Information))

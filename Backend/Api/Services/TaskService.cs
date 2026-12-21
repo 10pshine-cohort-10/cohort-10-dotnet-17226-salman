@@ -124,9 +124,15 @@ public partial class TaskService(AppDBContext db, ILogger<TaskService> logger) :
     {
         var task = await FindEditableTaskAsync(id, currentUser, cancellationToken);
 
-        // Empty = keep the current assignee
+        // Empty or unchanged = keep the current assignee. Changing it is admin-only,
+        // even for the user who created the task.
         if (!string.IsNullOrWhiteSpace(request.AssignedToUserId) && request.AssignedToUserId != task.AssignedToUserId)
         {
+            if (!currentUser.IsAdmin)
+            {
+                throw new UnauthorizedAccessException("Only an admin can change who a task is assigned to.");
+            }
+
             task.AssignedToUserId = await ResolveAssigneeAsync(request.AssignedToUserId, currentUser, cancellationToken);
         }
 

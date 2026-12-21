@@ -14,7 +14,16 @@ export function TaskListPage() {
 
   // Filters live in the URL (?status=Pending), so they survive a refresh and can be shared
   const [searchParams, setSearchParams] = useSearchParams()
-  const [searchText, setSearchText] = useState(searchParams.get('search') ?? '')
+  const urlSearch = searchParams.get('search') ?? ''
+
+  // The text box keeps what you type until you press Search. If the URL's search changes
+  // some other way (Back/Forward, a link), refill the box so it matches the results.
+  const [searchText, setSearchText] = useState(urlSearch)
+  const [syncedSearch, setSyncedSearch] = useState(urlSearch)
+  if (syncedSearch !== urlSearch) {
+    setSyncedSearch(urlSearch)
+    setSearchText(urlSearch)
+  }
 
   // Only send filters that have a value
   const query = new URLSearchParams()
@@ -115,12 +124,13 @@ export function TaskListPage() {
       </form>
 
       {error && <p className="alert alert-error">{error}</p>}
-      {loading && !tasks && <p className="muted">Loading…</p>}
+            {/* First load: "Loading…". Changing filters: "Updating…" while the old rows stay faded below */}
+      {loading && <p className="muted">{tasks ? 'Updating…' : 'Loading…'}</p>}
 
-      {tasks?.length === 0 && <p className="card empty">No tasks found.</p>}
+      {!loading && tasks?.length === 0 && <p className="card empty">No tasks found.</p>}
 
       {tasks?.length > 0 && (
-        <div className="card table-card">
+        <div className={loading ? 'card table-card stale' : 'card table-card'} aria-busy={loading}>
           <table className="task-table">
             <thead>
               <tr>

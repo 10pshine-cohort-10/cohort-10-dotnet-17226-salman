@@ -60,7 +60,8 @@ export function TaskForm({ task }) {
       description: form.description.trim() || null,
       status: form.status,
       priority: form.priority,
-      dueDate: form.dueDate || null,
+      // Date field untouched while editing: send the original value back, so the API sees no change
+      dueDate: isEdit && form.dueDate === toDateValue(task.dueDate) ? task.dueDate : form.dueDate || null,
       categoryId: form.categoryId ? Number(form.categoryId) : null,
       // Only admins choose the assignee; empty = myself (create) or unchanged (edit)
       assignedToUserId: isAdmin && form.assignedToUserId ? form.assignedToUserId : null,
@@ -70,8 +71,7 @@ export function TaskForm({ task }) {
       const saved = isEdit
         ? await authRequest(`/api/tasks/${task.id}`, { method: 'PUT', body })
         : await authRequest('/api/tasks', { method: 'POST', body })
-
-    void  navigate(`/tasks/${saved.id}`, { replace: isEdit })
+      void navigate(`/tasks/${saved.id}`, { replace: isEdit })
     } catch (err) {
       setError(err.message)
       setSaving(false)

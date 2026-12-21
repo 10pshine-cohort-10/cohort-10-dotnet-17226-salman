@@ -1,6 +1,6 @@
-// Today as YYYY-MM-DD, in the user's own time zone
+// Today as YYYY-MM-DD in UTC, the same calendar the API uses for overdue counts and due-date checks
 export function todayValue() {
-  return new Date().toLocaleDateString('en-CA')
+  return new Date().toISOString().slice(0, 10)
 }
 
 // "2026-12-20T00:00:00" -> "2026-12-20" (the format <input type="date"> uses)
